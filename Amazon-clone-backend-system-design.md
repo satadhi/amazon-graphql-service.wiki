@@ -122,6 +122,65 @@ How can we handle multiple addition and delete of items in out set CRDT ? _Use a
 
 **what is Observe Remove Set ?**
 
+- This is operation based CRDT
+    - I.e; I will not send the whole of the version vector set but rather just the changed value
+- Add unique tag to product when adding and removing from the cart.
+- using that tags to correctly identify the item on which the operation will take place.
+
+
+
+
+## Order service
+
+When creating orders, we need to check whether there is a stock for it
+- This means we need to check some counter to see if there is enough quantity, and decrement it if there is
+- whenever we have a counter we ned to lock on it, or else we can lose updates
+- In reality this probably isn't so bad since we haev 100 orders per second across all products.
+- So for a given product, the number of contentions will be rather low.
+- Lets say if the contentions where very high for example during the season sale time !
+
+## Avoiding contentions on orders
+
+### Multiple leader/ counter CRDT
+
+- This would allow us to see the remaining quantity of orders eventually convergent on each leader
+- However, we only actually find out if we are out of stock once they perform entropy. That is overselling it.
+
+How we solve the problem ?
+
+### Kafka + stream processing
+
+- Orders go into kafka queue partitioned by productId
+- we email users once we know if we can fill their order
+
+```mermaid
+graph TD;
+    A[Order Service] -->|Ensures Atomicity| B[Order Splitter]
+    B -->|Splits Orders by Product ID| C[Kafka Shard by Product ID - 10: 3 quantity ]
+    C --> D[Product ID: Quantity Remaining]
+    D -->|Triggers Email Notification| E[Email Service]
+    D --> F[Kafka Shard by Product ID]
+    F --> G[Inventory Changes]
+    G --> H[Out of Stock?]
+    H --> I[Product DB]
+
+    subgraph Kafka Queues
+        C
+        F
+        G
+    end
+
+    style A fill:#fff,stroke:#000,stroke-width:2px;
+    style B fill:#fff,stroke:#000,stroke-width:2px;
+    style C fill:#fff,stroke:#000,stroke-width:2px;
+    style D fill:#fff,stroke:#000,stroke-width:2px;
+    style E fill:#fff,stroke:#000,stroke-width:2px;
+    style F fill:#fff,stroke:#000,stroke-width:2px;
+    style G fill:#fff,stroke:#000,stroke-width:2px;
+    style H fill:#fff,stroke:#000,stroke-width:2px;
+    style I fill:#fff,stroke:#000,stroke-width:2px;
+
+
 
 
 
