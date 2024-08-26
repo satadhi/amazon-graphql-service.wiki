@@ -181,8 +181,34 @@ graph TD;
     style I fill:#fff,stroke:#000,stroke-width:2px;
 
 
+## Optimizing Reads - Popular Items 
+
+While we want to keep all reads fasts, for popular products it is even more important that we keep them fast
+
+How do we know which items are popular ?
+
+- Keep track of number of click per item
+- stream processing, aggregate in spark Streaming
+- once per day, export to HDFS
+- Run a spark job to calculate the top x% of items (can weight exponentially)
+
+Once we know our popular items we can populate our caches with their mongoDB and their S3 images in a CON.
 
 
+## Optimizing Read-search Indexes 
+
+One of Amazon's most important features is its search index.
+- inverted index allowes us to see products with given term
+- some data denormalization to allow getting all data from index.
+
+How do we partition our index ?
+
+- Global term based partitioning likely not possible
+    - Too much data, would have to keep copy of product description forr each term
+
+## search index local indexing
+
+idea: Assign a set of products to each partition and index them
 
 
 
