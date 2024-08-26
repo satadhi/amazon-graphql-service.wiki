@@ -153,6 +153,9 @@ How we solve the problem ?
 - Orders go into kafka queue partitioned by productId
 - we email users once we know if we can fill their order
 
+
+## design
+
 ```mermaid
 graph TD;
     A[Order Service] -->|Ensures Atomicity| B[Order Splitter]
@@ -181,6 +184,7 @@ graph TD;
     style I fill:#fff,stroke:#000,stroke-width:2px;
 
 
+```
 ## Optimizing Reads - Popular Items 
 
 While we want to keep all reads fasts, for popular products it is even more important that we keep them fast
